@@ -40,7 +40,7 @@ const moonTilt = reactive({ x: 0, y: 0 })
 
 let animationFrameId: number | null = null
 let observer: MutationObserver | null = null
-let resizeObserver: ResizeObserver | null = null
+let onWindowResize: (() => void) | null = null
 
 // 3D Point interface
 interface Point3D {
@@ -96,8 +96,8 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (observer) observer.disconnect()
-  if (resizeObserver) resizeObserver.disconnect()
   if (animationFrameId) cancelAnimationFrame(animationFrameId)
+  if (onWindowResize) window.removeEventListener('resize', onWindowResize)
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('scroll', onScroll)
 })
@@ -149,7 +149,8 @@ function init3dScene() {
     dpr = Math.min(window.devicePixelRatio || 1, 2)
   }
 
-  window.addEventListener('resize', resize)
+  onWindowResize = resize
+  window.addEventListener('resize', onWindowResize)
   window.addEventListener('pointermove', onPointerMove, { passive: true })
   window.addEventListener('scroll', onScroll, { passive: true })
 
