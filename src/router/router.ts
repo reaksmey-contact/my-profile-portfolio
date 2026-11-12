@@ -8,7 +8,7 @@ import Testimonials from '../components/profile-1/Testimonials.vue'
 import Contact from '../components/profile-1/Contact.vue'
 import Profile1 from '../components/profile-1/Profile1.vue'
 import SProfile from '../components/samphors/SProfile.vue'
-
+import CvTemplate from '../components/cv/CvTemplate.vue'
 
 // { path: 'me', component: Profile1 },
 // { path: '/home', component: Home },
@@ -21,10 +21,16 @@ import SProfile from '../components/samphors/SProfile.vue'
 
 const routes = [
   { path: '/', redirect: '/me' },
+
   {
-    path: '/me', component: Profile1,
-    children: [
-    ]
+    path: '/me/cv',
+    alias: '/cv',
+    name: 'CvTemplate',
+    component: CvTemplate
+  },
+  {
+    path: '/me',
+    component: Profile1
   },
   {
     path: '/samphors',
