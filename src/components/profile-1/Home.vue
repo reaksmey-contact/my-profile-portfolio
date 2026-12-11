@@ -51,13 +51,8 @@
 
       <!-- Interactive 3D CTA Buttons -->
       <div class="cta-group-3d" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="420">
-        <button @click="downloadCV" class="btn-3d btn-primary-3d">
+        <a href="#projects" class="btn-3d btn-primary-3d">
           <span class="btn-shine"></span>
-          <i class="fas fa-file-download"></i>
-          <span>Download My CV</span>
-        </button>
-
-        <a href="#projects" class="btn-3d btn-secondary-3d">
           <i class="fas fa-rocket"></i>
           <span>Explore Projects</span>
         </a>
@@ -148,6 +143,33 @@
           />
           <span class="badge-text">Node.js</span>
         </div>
+
+        <div class="holo-badge badge-laravel float-medium">
+          <img
+            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/laravel/laravel-original.svg"
+            alt="Laravel"
+            class="badge-icon"
+          />
+          <span class="badge-text">Laravel</span>
+        </div>
+
+        <div class="holo-badge badge-nestjs float-slow-alt">
+          <img
+            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg"
+            alt="NestJS"
+            class="badge-icon"
+          />
+          <span class="badge-text">NestJS</span>
+        </div>
+
+        <div class="holo-badge badge-postgres float-fast">
+          <img
+            src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg"
+            alt="PostgreSQL"
+            class="badge-icon"
+          />
+          <span class="badge-text">PostgreSQL</span>
+        </div>
       </div>
     </div>
   </section>
@@ -195,13 +217,6 @@ onMounted(() => {
 onUnmounted(() => {
   cleanups.forEach((cleanup) => cleanup())
 })
-
-const downloadCV = () => {
-  const link = document.createElement('a')
-  link.href = '/pdf/reaksmey-cv.pdf'
-  link.download = 'reaksmey-cv.pdf'
-  link.click()
-}
 
 const homeDesc =
   'Senior Software Developer specializing in architecting resilient microservices, high-throughput distributed systems, and modern full-stack web applications. With over 4+ years of professional engineering experience across .NET, event-driven architectures (Kafka), and scalable cloud ecosystems, I transform complex business challenges into high-performance, mission-critical platforms built for reliability and scale.'
@@ -754,39 +769,57 @@ const homeDesc =
 
 /* 3D Space Coordinates around Avatar */
 .badge-dotnet {
-  top: 3%;
-  left: -12%;
+  top: 5%;
+  left: -14%;
+  transform: translateZ(55px);
+}
+
+.badge-laravel {
+  top: 32%;
+  left: -18%;
+  transform: translateZ(65px);
+}
+
+.badge-ts {
+  top: 59%;
+  left: -18%;
+  transform: translateZ(70px);
+}
+
+.badge-node {
+  bottom: 8%;
+  left: -13%;
   transform: translateZ(55px);
 }
 
 .badge-kafka {
   top: 5%;
-  right: -12%;
+  right: -14%;
   transform: translateZ(65px);
 }
 
+.badge-nestjs {
+  top: 32%;
+  right: -17%;
+  transform: translateZ(60px);
+}
+
 .badge-vue {
-  top: 45%;
+  top: 59%;
   right: -16%;
   transform: translateZ(75px);
 }
 
 .badge-docker {
   bottom: 8%;
-  right: -10%;
+  right: -13%;
   transform: translateZ(60px);
 }
 
-.badge-ts {
-  top: 46%;
-  left: -16%;
-  transform: translateZ(70px);
-}
-
-.badge-node {
-  bottom: 7%;
-  left: -10%;
-  transform: translateZ(55px);
+.badge-postgres {
+  bottom: -5%;
+  left: 28%;
+  transform: translateZ(75px);
 }
 
 /* Floating Animation Keyframes */
@@ -958,39 +991,51 @@ const homeDesc =
     height: 260px;
   }
   .holo-badge {
-    padding: 0.35rem 0.65rem;
-    gap: 0.35rem;
+    padding: 0.3rem 0.58rem;
+    gap: 0.32rem;
   }
   .badge-icon {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
   .badge-text {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
   .badge-dotnet {
-    top: 2%;
-    left: -6%;
+    top: 3%;
+    left: -7%;
   }
-  .badge-kafka {
-    top: 4%;
-    right: -6%;
-  }
-  .badge-vue {
-    top: 44%;
-    right: -8%;
-  }
-  .badge-docker {
-    bottom: 4%;
-    right: -6%;
+  .badge-laravel {
+    top: 30%;
+    left: -9%;
   }
   .badge-ts {
-    top: 45%;
-    left: -8%;
+    top: 58%;
+    left: -9%;
   }
   .badge-node {
-    bottom: 3%;
-    left: -6%;
+    bottom: 8%;
+    left: -7%;
+  }
+  .badge-kafka {
+    top: 3%;
+    right: -7%;
+  }
+  .badge-nestjs {
+    top: 30%;
+    right: -9%;
+  }
+  .badge-vue {
+    top: 58%;
+    right: -9%;
+  }
+  .badge-docker {
+    bottom: 8%;
+    right: -7%;
+  }
+  .badge-postgres {
+    bottom: -5%;
+    left: 24%;
   }
 }
 </style>

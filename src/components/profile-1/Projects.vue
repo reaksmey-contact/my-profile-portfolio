@@ -14,17 +14,65 @@
       <div
         v-for="(project, index) in projects"
         :key="project.title"
-        :class="['project-card-3d', { reverse: index % 2 === 1 }]"
+        :class="[
+          'project-card-3d',
+          { reverse: index % 2 === 1, 'is-mobile-project': project.isMobileMockup },
+        ]"
         :ref="(el) => setProjectRef(el as HTMLElement, index)"
         data-aos="fade-up"
         :data-aos-delay="index * 120"
       >
         <!-- Project 3D Visual Stage -->
-        <div class="project-visual-stage">
-          <div class="mockup-frame-3d">
-            <img :src="project.image" :alt="project.title" class="project-mockup-img" />
-            <div class="mockup-glass-rim"></div>
+        <div class="project-visual-stage" :class="{ 'is-mobile-stage': project.isMobileMockup }">
+          <!-- CASE 1: Mobile App Screen Chassis (DurianX) -->
+          <div
+            v-if="project.isMobileMockup"
+            class="phone-chassis-3d"
+            @click="openLightbox(project)"
+            role="button"
+            tabindex="0"
+            :title="'Click to view full mobile screen: ' + project.title"
+          >
+            <!-- Mobile Dynamic Island & Speaker Bar -->
+            <div class="phone-island">
+              <span class="island-camera"></span>
+              <span class="island-speaker"></span>
+            </div>
+
+            <!-- Full Mobile Screen Image (Uncropped 100% visible) -->
+            <div class="phone-screen-container">
+              <img :src="project.image" :alt="project.title" class="phone-full-img" />
+            </div>
+
+            <!-- 3D Glass Light Reflection -->
+            <div class="phone-reflection"></div>
+
+            <!-- Click to expand hint pill -->
+            <div class="view-full-pill">
+              <i class="fas fa-expand-alt"></i>
+              <span>Full Preview</span>
+            </div>
           </div>
+
+          <!-- CASE 2: Standard Logo / Portal Preview Card -->
+          <div
+            v-else
+            class="mockup-frame-3d logo-frame-3d"
+            @click="openLightbox(project)"
+            role="button"
+            tabindex="0"
+            :title="'Click to view preview: ' + project.title"
+          >
+            <div class="logo-inner-stage">
+              <img :src="project.image" :alt="project.title" class="project-logo-img" />
+            </div>
+            <div class="mockup-glass-rim"></div>
+            <div class="view-full-pill">
+              <i class="fas fa-expand-alt"></i>
+              <span>Preview</span>
+            </div>
+          </div>
+
           <!-- 3D Floating Badge -->
           <div v-if="project.isNew" class="project-badge-3d">
             <i class="fas fa-crown"></i>
@@ -51,12 +99,55 @@
         </div>
       </div>
     </div>
+
+    <!-- Lightbox Modal for Full View (especially DurianX full mobile screen) -->
+    <Teleport to="body">
+      <Transition name="lightbox-anim">
+        <div v-if="lightboxProject" class="lightbox-backdrop" @click="closeLightbox">
+          <div class="lightbox-modal" @click.stop>
+            <div class="lightbox-header">
+              <div class="lightbox-title-box">
+                <span class="lightbox-eyebrow">Full Screen Preview</span>
+                <h4>{{ lightboxProject.title }}</h4>
+              </div>
+              <button
+                class="lightbox-close-btn"
+                @click="closeLightbox"
+                aria-label="Close preview modal"
+              >
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div
+              class="lightbox-body"
+              :class="{ 'is-mobile-preview': lightboxProject.isMobileMockup }"
+            >
+              <img
+                :src="lightboxProject.image"
+                :alt="lightboxProject.title"
+                class="lightbox-img"
+              />
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </section>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { init3dTilt } from '@/utils/tilt3d'
+
+interface ProjectItem {
+  title: string
+  image: string
+  description: string
+  tags: string[]
+  isNew: boolean
+  isMobileMockup?: boolean
+}
 
 const projectRefs = ref<HTMLElement[]>([])
 let cleanups: (() => void)[] = []
@@ -65,7 +156,28 @@ const setProjectRef = (el: HTMLElement | null, idx: number) => {
   if (el) projectRefs.value[idx] = el
 }
 
+// Lightbox modal state
+const lightboxProject = ref<ProjectItem | null>(null)
+
+const openLightbox = (project: ProjectItem) => {
+  lightboxProject.value = project
+  document.body.style.overflow = 'hidden'
+}
+
+const closeLightbox = () => {
+  lightboxProject.value = null
+  document.body.style.overflow = ''
+}
+
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && lightboxProject.value) {
+    closeLightbox()
+  }
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+
   nextTick(() => {
     projectRefs.value.forEach((el) => {
       if (el) {
@@ -83,13 +195,16 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  document.body.style.overflow = ''
   cleanups.forEach((c) => c())
 })
 
-const projects = [
+const projects: ProjectItem[] = [
   {
     title: 'DurianX Ecosystem (Consumer, Driver & Merchant Apps)',
     image: '/img/project-logo/durainx/durain-consumer-app.jpg',
+    isMobileMockup: true,
     description:
       'Comprehensive on-demand multi-service platform powering the <b>Consumer App</b>, <b>Driver App</b>, and <b>Merchant App</b>. <i>(Responsible for Backend Architecture & Modular Admin Portals)</i>.<br><br>' +
       '• <b>Core Microservices:</b> Architected 10+ decoupled services (.NET 8, Clean Architecture, CQRS) for Orders, Express, Delivery Dispatch, Rider, Merchant, Wallet, Identity, OTP, Files, Call, Notification, and Rating.<br>' +
@@ -116,6 +231,7 @@ const projects = [
   {
     title: 'MOREA Web Portal',
     image: '/img/project-logo/morea.png',
+    isMobileMockup: false,
     description:
       'Centralized sales and operations management system designed to track and control activities across multiple depots and enterprise corporations.<br><br>' +
       '• Real-time monitoring of salesman visits, inventory levels, purchases, and multi-depot sales workflows.<br>' +
@@ -138,6 +254,7 @@ const projects = [
   {
     title: 'AIA Cambodia Life Insurance Portal',
     image: '/img/project-logo/aia.png',
+    isMobileMockup: false,
     description:
       'Comprehensive life insurance policy management and claims processing portal for AIA Cambodia.<br><br>' +
       '• Streamlined policy workflows, agent operations, customer record verification, and claims handling.<br>' +
@@ -149,6 +266,7 @@ const projects = [
   {
     title: 'Active People Microfinance System',
     image: '/img/project-logo/ap.png',
+    isMobileMockup: false,
     description:
       'Field survey and data collection platform for microfinance loan applications across Cambodia.<br><br>' +
       '• Automated data gathering and validation workflows for loan officers, enhancing credit evaluation accuracy.<br>' +
@@ -159,6 +277,7 @@ const projects = [
   {
     title: 'Discover Laos Travel Platform',
     image: '/img/project-logo/discoverLaos.png',
+    isMobileMockup: false,
     description:
       'Web-based travel destination booking and hospitality ecosystem connecting regional tourists with curated tours.<br><br>' +
       '• Centralized admin tools for tour package inventories, reservation lifecycle, and multi-currency billing.<br>' +
@@ -169,6 +288,7 @@ const projects = [
   {
     title: 'MLMUPC Exam Management System',
     image: '/img/project-logo/mlmupc.png',
+    isMobileMockup: false,
     description:
       'End-to-end examination management system for the Ministry of Land Management, Urban Planning and Construction.<br><br>' +
       '• Student candidate registration, automated exam room assignment, and cryptographic QR code check-in.<br>' +
@@ -267,15 +387,174 @@ const projects = [
   flex-direction: row-reverse;
 }
 
-/* Visual Mockup Stage */
+/* Align mobile project card nicely */
+.project-card-3d.is-mobile-project {
+  align-items: center;
+}
+
+/* Visual Stage */
 .project-visual-stage {
   flex: 1;
   position: relative;
   transform-style: preserve-3d;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.mockup-frame-3d {
+.project-visual-stage.is-mobile-stage {
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+/* ======================================================== */
+/* 3D Smartphone Chassis for DurianX Mobile Screen */
+/* ======================================================== */
+.phone-chassis-3d {
   position: relative;
+  width: 100%;
+  max-width: 275px;
+  aspect-ratio: 591 / 1280;
+  border-radius: 42px;
+  background: #080d1a;
+  border: 7px solid #1e293b;
+  outline: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.45),
+    0 0 30px rgba(0, 240, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transform: translateZ(30px);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.project-card-3d:hover .phone-chassis-3d {
+  transform: translateZ(45px) scale(1.02);
+  border-color: #334155;
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(0, 240, 255, 0.35);
+}
+
+/* Dynamic Island / Speaker */
+.phone-island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76px;
+  height: 18px;
+  border-radius: 20px;
+  background: #000000;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.island-camera {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 1.5px solid #1e293b;
+  box-shadow: inset 0 0 3px #0284c7;
+}
+
+.island-speaker {
+  width: 30px;
+  height: 3px;
+  border-radius: 3px;
+  background: #1e293b;
+}
+
+/* Full Screen Container (No cropping!) */
+.phone-screen-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 34px;
+  overflow: hidden;
+  background: #020617;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-full-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.phone-chassis-3d:hover .phone-full-img {
+  transform: scale(1.03);
+}
+
+/* Phone Glass Reflection */
+.phone-reflection {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 30%,
+    transparent 50%
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* View Full Expand Pill */
+.view-full-pill {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  opacity: 0;
+  visibility: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  border-radius: 50px;
+  background: rgba(3, 0, 20, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--accent);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 4px 20px rgba(0, 240, 255, 0.4);
+  z-index: 30;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+}
+
+.phone-chassis-3d:hover .view-full-pill,
+.logo-frame-3d:hover .view-full-pill {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ======================================================== */
+/* Standard Logo Frame */
+/* ======================================================== */
+.logo-frame-3d {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
   border-radius: 20px;
   overflow: hidden;
   background: var(--bg-tertiary);
@@ -284,24 +563,34 @@ const projects = [
     0 15px 35px rgba(0, 0, 0, 0.25),
     0 1px 0 rgba(255, 255, 255, 0.1) inset;
   transform: translateZ(25px);
+  cursor: pointer;
   transition: transform 0.4s ease;
 }
 
-.project-card-3d:hover .mockup-frame-3d {
+.project-card-3d:hover .logo-frame-3d {
   transform: translateZ(35px) scale(1.02);
 }
 
-.project-mockup-img {
-  width: 100%;
-  height: 280px;
-  object-fit: cover;
-  display: block;
-  border-radius: 18px;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+.logo-inner-stage {
+  padding: 2.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
 }
 
-.project-card-3d:hover .project-mockup-img {
-  transform: scale(1.05);
+.project-logo-img {
+  max-width: 220px;
+  max-height: 180px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
+  transition: transform 0.5s ease;
+}
+
+.logo-frame-3d:hover .project-logo-img {
+  transform: scale(1.08);
 }
 
 .mockup-glass-rim {
@@ -329,7 +618,7 @@ const projects = [
   letter-spacing: 0.8px;
   box-shadow: 0 8px 20px rgba(0, 240, 255, 0.4);
   transform: translateZ(55px);
-  z-index: 10;
+  z-index: 40;
 }
 
 .badge-prod {
@@ -393,19 +682,146 @@ const projects = [
   box-shadow: 0 4px 12px rgba(0, 240, 255, 0.3);
 }
 
-/* Responsive */
+/* ======================================================== */
+/* Lightbox Modal (Full image preview) */
+/* ======================================================== */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  cursor: zoom-out;
+}
+
+.lightbox-modal {
+  background: var(--glass-bg);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  cursor: default;
+}
+
+.lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-tertiary);
+}
+
+.lightbox-title-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.lightbox-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+.lightbox-title-box h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.lightbox-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.lightbox-close-btn:hover {
+  background: var(--accent-gradient);
+  color: #fff;
+  border-color: transparent;
+  transform: rotate(90deg);
+}
+
+.lightbox-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-body.is-mobile-preview {
+  max-height: calc(90vh - 80px);
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Lightbox Transition Animation */
+.lightbox-anim-enter-active,
+.lightbox-anim-leave-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lightbox-anim-enter-from,
+.lightbox-anim-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+/* ======================================================== */
+/* Responsive Breakpoints */
+/* ======================================================== */
 @media (max-width: 1024px) {
   .project-card-3d,
   .project-card-3d.reverse {
     flex-direction: column;
-    gap: 2rem;
+    gap: 2.25rem;
     padding: 1.75rem;
   }
   .project-visual-stage {
     width: 100%;
   }
-  .project-mockup-img {
-    height: 240px;
+  .phone-chassis-3d {
+    max-width: 260px;
+  }
+  .logo-frame-3d {
+    max-width: 100%;
+  }
+  .logo-inner-stage {
+    min-height: 200px;
   }
 }
 
@@ -416,8 +832,15 @@ const projects = [
   .project-card-3d {
     padding: 1.25rem;
   }
-  .project-mockup-img {
-    height: 190px;
+  .phone-chassis-3d {
+    max-width: 240px;
+    border-radius: 36px;
+    border-width: 5px;
+  }
+  .phone-island {
+    width: 65px;
+    height: 15px;
+    top: 8px;
   }
   .project-title {
     font-size: 1.25rem;
@@ -427,6 +850,14 @@ const projects = [
     left: 10px;
     font-size: 0.7rem;
     padding: 0.3rem 0.75rem;
+  }
+  .logo-inner-stage {
+    padding: 1.5rem;
+    min-height: 160px;
+  }
+  .project-logo-img {
+    max-width: 160px;
+    max-height: 120px;
   }
 }
 </style>

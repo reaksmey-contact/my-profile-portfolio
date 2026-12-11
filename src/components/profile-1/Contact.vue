@@ -86,21 +86,24 @@
               </div>
               <div class="qr-meta">
                 <i class="fab fa-telegram-plane"></i>
-                <span>Scan with Telegram</span>
+                <span>@rxm3y</span>
               </div>
             </div>
 
             <div class="telegram-action-box">
               <h4>Direct Instant Messaging</h4>
-              <p>Scan the code or connect directly on Telegram for real-time discussions.</p>
+              <p>
+                Scan the code or connect directly on Telegram
+                <strong class="telegram-handle">@rxm3y</strong> for real-time discussions.
+              </p>
               <a
-                href="https://t.me/reaksmey"
+                href="https://t.me/rxm3y"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn-3d btn-telegram-3d"
               >
                 <i class="fab fa-telegram-plane"></i>
-                <span>Open in Telegram</span>
+                <span>Open Telegram (@rxm3y)</span>
               </a>
             </div>
           </div>
@@ -475,6 +478,25 @@ const copyToClipboard = (text: string, field: string) => {
   color: var(--text-secondary);
   line-height: 1.6;
   margin-bottom: 1.5rem;
+}
+
+.telegram-handle {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.btn-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 1.65rem;
+  border-radius: 50px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: none;
 }
 
 .btn-telegram-3d {
